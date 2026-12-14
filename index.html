@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kat &amp; Crumb Baking Co.</title>
+<meta name="claude:search" content="Ordering site for Kat and Crumb Baking Co., a home cookie bakery. Visitors see the cookie menu with bundle prices, then build an order request step by step: pick flavors and quantities, choose a date and pickup or delivery, add contact details, and send. Pink gingham bakery look with playful animations. Also called a cookie order form or bakery landing page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Homemade cookies baked fresh to order. See the menu and request an order from Kat &amp; Crumb Baking Co.">
+<meta name="theme-color" content="#fde4eb">
+<meta property="og:title" content="Kat &amp; Crumb Baking Co.">
+<meta property="og:description" content="Homemade Goodness, One Treat at a Time. See the menu and request an order.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://katandcrumb.github.io/">
+<meta property="og:image" content="https://katandcrumb.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,500;0,600;0,700;1,600&display=swap">
+<style>
+/* Layout: one phone-first column on drifting pink gingham; stitched cream panels; a fixed order bar carries the running total. */
+:root{
+  --gingham:#fde4eb; --gingham-2:#f9c9d6;
+  --cream:#fff7ee; --cream-2:#fdebdc;
+  --pink:#f6b3c6; --rose:#e0557b; --rose-deep:#b93a5e;
+  --cocoa:#4a2318; --cocoa-soft:#7d5446;
+  --gold:#eaa935; --cookie:#dba05a;
+  --display:"Lobster","Brush Script MT",cursive;
+  --body:"Lora",Georgia,"Times New Roman",serif;
+  --spring:cubic-bezier(.2,.9,.25,1.2);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  background:var(--gingham); color:var(--cocoa); font-family:var(--body); font-size:16px; font-weight:500; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  overflow-x:hidden;
+}
+body::after{ /* gingham */
+  content:""; position:fixed; inset:-80px; z-index:0; pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb,var(--gingham-2) 55%,transparent) 0 40px, transparent 40px 80px),
+    repeating-linear-gradient(90deg, color-mix(in srgb,var(--gingham-2) 55%,transparent) 0 40px, transparent 40px 80px);
+  animation:drift 24s linear infinite;
+}
+@keyframes drift{to{transform:translate(80px,80px)}}
+#fx{position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none}
+#app{position:relative; z-index:2; max-width:560px; margin:0 auto; min-height:100%; display:flex; flex-direction:column}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer; -webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--rose-deep); outline-offset:3px}
+h1,h2,h3{font-family:var(--display); font-weight:400; line-height:1.1; margin:0; text-wrap:balance}
+
+/* view entrances */
+.view{flex:1; display:flex; flex-direction:column; gap:18px; padding-block:18px 32px}
+
+.flat{display:contents}
+.enter>*,.enter>.flat>*{animation:rise .7s var(--spring) both; animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0; transform:translate(var(--dx,0),26px) scale(.97)}}
+
+/* buttons */
+.btn{
+  position:relative; overflow:hidden; border:0; border-radius:999px; padding:16px 26px; min-height:56px;
+  font-weight:700; font-size:1.06rem; letter-spacing:.01em; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  transition:transform .16s var(--spring), box-shadow .16s;
+}
+.btn-primary{background:linear-gradient(180deg,#ee7092,var(--rose)); color:#fff; box-shadow:0 6px 0 var(--rose-deep), 0 16px 26px -10px rgba(185,58,94,.7), inset 0 2px 0 rgba(255,255,255,.4)}
+.btn-ghost{background:var(--cream); color:var(--cocoa); box-shadow:0 6px 0 var(--pink), 0 14px 22px -12px rgba(74,35,24,.45), inset 0 0 0 2px var(--cocoa)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(5px); box-shadow:0 1px 0 var(--rose-deep)}
+.btn-ghost:active{box-shadow:0 1px 0 var(--pink), inset 0 0 0 2px var(--cocoa)}
+.btn-primary::after{content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent); animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.ripple{position:absolute; border-radius:50%; background:rgba(255,255,255,.55); transform:scale(0); animation:ripple .6s ease-out forwards; pointer-events:none}
+@keyframes ripple{to{transform:scale(1); opacity:0}}
+
+/* home */
+#home{justify-content:center; align-items:center; text-align:center; gap:22px; padding-block:28px 36px}
+.logo-wrap{position:relative; width:min(76vw,330px); aspect-ratio:1; perspective:900px}
+.logo-tilt{position:relative; z-index:1; cursor:pointer; view-transition-name:brand; width:100%; height:100%; transition:transform .25s ease-out; transform-style:preserve-3d}
+.logo{width:100%; height:100%; display:block; border-radius:50%; clip-path:circle(49.3%); filter:drop-shadow(0 18px 22px rgba(185,58,94,.35));
+  animation:bob 5s ease-in-out infinite}
+.first .logo{animation:pop 1s var(--spring) both, bob 5s ease-in-out 1s infinite}
+@keyframes pop{from{opacity:0; transform:scale(.4) rotate(-14deg)}}
+@keyframes bob{50%{transform:translateY(-9px) rotate(1.2deg)}}
+.star{position:absolute; left:50%; top:50%; width:22px; aspect-ratio:1; background:var(--gold);
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  animation:burst 1.1s .35s var(--spring) both, twinkle 2.4s calc(1.5s + var(--n)*.3s) ease-in-out infinite}
+@keyframes burst{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(min(38vw,165px)*-1.08)) scale(var(--s,1))}}
+@keyframes twinkle{50%{opacity:.25}}
+.tagline{font-family:var(--display); font-size:clamp(1.35rem,5.6vw,1.75rem); color:var(--rose-deep); max-width:16ch}
+.home-actions{display:flex; flex-direction:column; gap:16px; width:min(100%,340px)}
+.home-foot{font-size:.9rem; color:var(--cocoa-soft); font-style:italic; font-weight:600}
+
+/* header */
+.top{position:sticky; top:env(safe-area-inset-top,0px); z-index:5; display:flex; align-items:center; gap:12px; padding:10px 12px; margin-top:10px;
+  background:color-mix(in srgb,var(--cream) 88%,transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-radius:999px; box-shadow:0 8px 22px -12px rgba(74,35,24,.5), inset 0 0 0 2px var(--pink)}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--gingham)}
+.back{border:0; background:var(--rose); color:#fff; width:40px; height:40px; border-radius:50%; font-size:1.3rem; line-height:1; flex:none;
+  box-shadow:0 3px 0 var(--rose-deep); transition:transform .15s var(--spring)}
+.back:active{transform:translateY(3px) scale(.94); box-shadow:none}
+.top h2{font-size:1.45rem; flex:1; min-width:0}
+.top img{view-transition-name:brand; width:40px; height:40px; border-radius:50%; clip-path:circle(49.3%); flex:none}
+
+/* panels */
+.panel{position:relative; background:var(--cream); border-radius:28px; padding:22px 18px; box-shadow:0 18px 30px -18px rgba(74,35,24,.45), 0 0 0 3px var(--pink)}
+.panel::before{content:""; position:absolute; inset:8px; border:2px dashed var(--pink); border-radius:21px; pointer-events:none}
+.panel>*{position:relative}
+.panel h3{font-size:1.9rem; color:var(--cocoa); display:flex; align-items:center; gap:10px}
+.panel h3::before{content:"♥"; font-family:var(--body); font-size:1rem; color:var(--rose)}
+.lede{margin:4px 0 0; color:var(--cocoa-soft); font-size:.95rem}
+
+/* css cookie */
+.cookie{--d:var(--cookie); --c:var(--cocoa); position:relative; width:52px; aspect-ratio:1; flex:none; border-radius:48% 52% 50% 50%/52% 47% 53% 48%;
+  background:
+    radial-gradient(circle at 28% 30%,var(--c) 0 7%,transparent 8%),radial-gradient(circle at 62% 22%,var(--c) 0 6%,transparent 7%),
+    radial-gradient(circle at 74% 55%,var(--c) 0 8%,transparent 9%),radial-gradient(circle at 42% 60%,var(--c) 0 7%,transparent 8%),
+    radial-gradient(circle at 24% 72%,var(--c) 0 5%,transparent 6%),radial-gradient(circle at 58% 82%,var(--c) 0 6%,transparent 7%),
+    radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--d) 78%,#fff),var(--d) 62%,color-mix(in srgb,var(--d) 78%,#3a1a08));
+  box-shadow:0 4px 0 color-mix(in srgb,var(--d) 62%,#3a1a08), 0 9px 12px -5px rgba(74,35,24,.45)}
+.cookie.swirl::after{content:""; position:absolute; inset:6%; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,250,240,.95) 0 9%,transparent 10%),repeating-radial-gradient(circle,rgba(150,84,36,.85) 0 7%,rgba(255,248,236,.9) 7% 11%,transparent 11% 19%)}
+.cookie.drizzle::after{content:""; position:absolute; inset:0; border-radius:inherit;
+  background:repeating-linear-gradient(-32deg,transparent 0 16%,rgba(255,226,170,.92) 16% 22%,transparent 22% 32%)}
+
+/* menu */
+.flavors{list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:14px}
+.flavors li{display:flex; gap:14px; align-items:center}
+.flavors b{display:block; font-weight:700}
+.flavors span{font-size:.9rem; color:var(--cocoa-soft)}
+.flavors li:hover .cookie,.row:hover .cookie{animation:wiggle .6s var(--spring)}
+@keyframes wiggle{30%{transform:rotate(-14deg) scale(1.08)}60%{transform:rotate(10deg)}}
+.prices{width:100%; margin-top:18px; border-collapse:separate; border-spacing:0; border-radius:16px; overflow:hidden; box-shadow:0 0 0 2px var(--rose); font-variant-numeric:tabular-nums}
+.prices th{background:var(--rose); color:#fff; font-style:italic; font-weight:600; padding:9px 8px; font-size:.92rem}
+.prices td{padding:9px 8px; text-align:center; font-weight:600; border-top:1.5px solid var(--pink); background:#fffdf8}
+.prices td:first-child,.prices th:first-child{text-align:left; padding-left:14px}
+
+/* order: progress */
+.progress{position:relative; display:grid; grid-template-columns:repeat(4,1fr); padding:30px 0 0; margin-inline:6px}
+.progress::before,.progress i{content:""; position:absolute; top:9px; left:12.5%; height:6px; border-radius:6px}
+.progress::before{right:12.5%; background:var(--cream); box-shadow:inset 0 0 0 1.5px var(--pink)}
+.progress i{width:calc(75%*var(--p,0)); background:var(--rose); transition:width .7s var(--spring)}
+.progress .roller{position:absolute; top:-3px; left:calc(12.5% + 75%*var(--p,0)); width:30px; margin-left:-15px; transition:left .7s var(--spring), transform .7s var(--spring); transform:rotate(calc(var(--p,0)*720deg)); box-shadow:0 3px 6px -2px rgba(74,35,24,.5)}
+.progress span{text-align:center; font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--cocoa-soft); transition:color .3s}
+.progress span.on{color:var(--rose-deep)}
+
+/* order: picker */
+.rows{display:flex; flex-direction:column; gap:6px; margin-top:12px}
+.row{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:10px 8px; border-radius:18px; transition:background .3s}
+.row.has{background:color-mix(in srgb,var(--pink) 30%,transparent)}
+.row .info{min-width:0}
+.row b{display:block; font-weight:700; line-height:1.25}
+.chips{display:flex; gap:6px; margin-top:6px}
+.chip{border:1.5px solid var(--rose); background:transparent; color:var(--rose-deep); border-radius:999px; padding:3px 11px; font-size:.8rem; font-weight:700; min-height:30px; transition:transform .15s var(--spring), background .2s, color .2s}
+.chip:active{transform:scale(.88); background:var(--rose); color:#fff}
+.stepper{display:flex; align-items:center; gap:2px; background:#fff; border-radius:999px; padding:4px; box-shadow:inset 0 0 0 2px var(--pink)}
+.stepper button{width:38px; height:38px; border-radius:50%; border:0; background:var(--rose); color:#fff; font-size:1.3rem; font-weight:700; line-height:1; transition:transform .15s var(--spring), opacity .2s}
+.stepper button:active{transform:scale(.82)}
+.stepper button[disabled]{opacity:.3; cursor:default}
+.qty{min-width:32px; text-align:center; font-weight:700; font-size:1.1rem; font-variant-numeric:tabular-nums; display:inline-block}
+.qty.tick{animation:tick .35s var(--spring)}
+@keyframes tick{0%{transform:translateY(8px) scale(.6); opacity:0}}
+.tiers{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:14px}
+.tier{text-align:center; border-radius:14px; padding:7px 2px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--pink); line-height:1.2; font-variant-numeric:tabular-nums; transition:transform .4s var(--spring), background .3s, color .3s, box-shadow .3s}
+.tier small{display:block; font-size:.7rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--cocoa-soft); transition:color .3s}
+.tier b{font-size:.98rem}
+.tier.past{background:color-mix(in srgb,var(--pink) 40%,#fff)}
+.tier.on{background:var(--rose); color:#fff; box-shadow:0 4px 0 var(--rose-deep); transform:translateY(-3px)}
+.tier.on small{color:#fff}
+.tier.pop{animation:tierpop .7s var(--spring)}
+@keyframes tierpop{30%{transform:translateY(-3px) scale(1.18) rotate(-4deg)}60%{transform:translateY(-3px) scale(.96) rotate(2deg)}}
+.meter{height:7px; border-radius:7px; margin-top:10px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--pink); overflow:hidden}
+.meter i{display:block; height:100%; width:calc(var(--m,0)*100%); border-radius:7px; background:linear-gradient(90deg,var(--gold),#f6c765); transition:width .6s var(--spring)}
+.nudge{margin:8px 0 0; font-size:.9rem; font-weight:600; color:var(--cocoa-soft); min-height:1.5em}
+.nudge b{color:var(--rose-deep)}
+.nudge.swap{animation:tick .4s var(--spring)}
+.nudge:empty{display:none}
+
+/* fields */
+.fields{display:flex; flex-direction:column; gap:16px; margin-top:16px}
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-weight:700; font-size:.95rem}
+.field small{color:var(--cocoa-soft); font-size:.84rem}
+.field input,.field select,.field textarea{width:100%; min-width:0; border:2px solid var(--pink); background:#fff; border-radius:16px; padding:13px 14px; font-size:1rem; transition:border-color .2s, box-shadow .2s, transform .2s var(--spring)}
+.field :is(input,select){display:block; height:54px; max-width:100%; -webkit-appearance:none; appearance:none; line-height:1.3}
+.field input[type=date]{text-align:left}
+.field input::-webkit-date-and-time-value{text-align:left; margin:0}
+.field textarea{display:block; min-height:110px; resize:vertical}
+.field{min-width:0}
+.notice{margin:14px 0 0; padding:12px 14px; border-radius:16px; background:color-mix(in srgb,var(--gold) 22%,var(--cream)); box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 60%,transparent); font-size:.93rem; font-weight:600}
+.notice b{color:var(--rose-deep)}
+.line span:last-child:not(:first-child){text-align:right; flex:none; max-width:72%; overflow-wrap:anywhere}
+.field select{appearance:none; -webkit-appearance:none; padding-right:44px;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23e0557b' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/20px}
+.field :is(input,select,textarea):focus{outline:0; border-color:var(--rose); box-shadow:0 0 0 5px color-mix(in srgb,var(--rose) 22%,transparent); transform:translateY(-1px)}
+.field.bad :is(input,select,textarea){border-color:#c22b3f; animation:shake .4s}
+.err{color:#b3202f; font-size:.86rem; font-weight:700}
+.err:empty{display:none}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+/* review */
+.receipt{background:#fffdf8; padding:20px 16px 30px; border-radius:18px 18px 0 0; margin-top:16px; font-variant-numeric:tabular-nums;
+  -webkit-mask:radial-gradient(9px at 50% 100%,transparent 97%,#000) 50%/18px 100%; mask:radial-gradient(9px at 50% 100%,transparent 97%,#000) 50%/18px 100%;
+  box-shadow:inset 0 0 0 2px var(--pink)}
+.receipt h4{margin:16px 0 6px; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--rose-deep); display:flex; justify-content:space-between; align-items:center}
+.receipt h4:first-child{margin-top:0}
+.edit{border:0; background:none; color:var(--rose-deep); font-weight:700; text-decoration:underline; padding:4px; letter-spacing:0; text-transform:none; font-size:.86rem}
+.line{display:flex; justify-content:space-between; gap:12px; padding:3px 0}
+.line span:first-child{min-width:0; overflow-wrap:anywhere}
+.line.total{border-top:2px dashed var(--pink); margin-top:8px; padding-top:10px; font-weight:700; font-size:1.12rem}
+.fine{font-size:.86rem; color:var(--cocoa-soft); margin:12px 0 0}
+
+/* order bar */
+.bar{position:fixed; left:0; right:0; bottom:0; z-index:6; padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  transform:translateY(120%); transition:transform .6s var(--spring)}
+.bar.show{transform:none}
+.bar-in{max-width:560px; margin:0 auto; display:flex; align-items:center; gap:12px; background:var(--cocoa); color:var(--cream); border-radius:999px; padding:8px 8px 8px 20px; box-shadow:0 16px 30px -10px rgba(74,35,24,.7)}
+.bar-in.bump{animation:bump .4s var(--spring)}
+.bar-in.no{animation:shake .4s}
+@keyframes bump{40%{transform:scale(1.035)}}
+.sum{flex:1; min-width:0; line-height:1.2}
+.sum b{display:block; font-size:1.2rem; font-variant-numeric:tabular-nums}
+.sum>span{font-size:.8rem}
+.sum s{font-size:.85rem; font-weight:500; opacity:.6; margin-left:4px}
+.sum em{font-style:normal; font-weight:700; color:#ffd27a}
+.bar .btn{min-height:50px; padding:12px 22px; box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.bar .btn:active{transform:scale(.95)}
+#order,#sent{padding-bottom:120px}
+.flyer{position:fixed; z-index:20; width:30px; pointer-events:none; margin:0}
+
+/* sent */
+#sent{align-items:center; text-align:center; justify-content:center; gap:20px; padding-bottom:36px}
+.seal{width:132px; aspect-ratio:1; border-radius:47% 53% 50% 50%/52% 48% 52% 48%; display:grid; place-items:center;
+  background:radial-gradient(circle at 35% 30%,#f58aa6,var(--rose) 55%,var(--rose-deep)); box-shadow:inset 0 0 0 9px rgba(255,255,255,.14), inset 0 -8px 14px rgba(120,20,50,.4), 0 14px 22px -8px rgba(185,58,94,.7)}
+.seal{view-transition-name:seal}
+.enter .seal{animation:stamp .8s .15s cubic-bezier(.3,1.5,.5,1) both}
+.vt .enter .seal{animation:none}
+@keyframes stamp{0%{opacity:0; transform:scale(3) rotate(-30deg)}60%{opacity:1; transform:scale(.88) rotate(4deg)}}
+.seal .cookie{width:64px}
+#sent h1{font-size:clamp(2.2rem,9vw,2.9rem)}
+.demo a{color:var(--rose-deep); font-weight:700; overflow-wrap:anywhere}
+.demo{background:color-mix(in srgb,var(--gold) 24%,var(--cream)); border-radius:16px; padding:12px 16px; font-size:.92rem; font-weight:600; text-align:left}
+details{width:100%; text-align:left}
+summary{cursor:pointer; font-weight:700; padding:6px 0}
+pre{white-space:pre-wrap; overflow-wrap:anywhere; font:500 .84rem/1.5 ui-monospace,Menlo,Consolas,monospace; background:#fffdf8; border-radius:14px; padding:14px; margin:8px 0 0; user-select:all; box-shadow:inset 0 0 0 2px var(--pink)}
+.stack{display:flex; flex-direction:column; gap:14px; width:min(100%,340px)}
+
+/* page-to-page morphs */
+::view-transition-old(root){animation:vtout .22s ease both}
+::view-transition-new(root){animation:vtin .38s ease both}
+@keyframes vtout{to{opacity:0; transform:scale(.985)}}
+@keyframes vtin{from{opacity:0}}
+::view-transition-group(brand),::view-transition-group(seal){animation-duration:.6s; animation-timing-function:cubic-bezier(.3,1.25,.4,1)}
+
+/* home: orbiting cookies and word-by-word tagline */
+.orbit{--R:calc(min(76vw,330px)*.55); --T:3.8s; --s:34px; position:absolute; left:50%; top:60%; width:0; height:0; pointer-events:none;
+  animation:orbX var(--T) cubic-bezier(.37,0,.63,1) infinite alternate, orbZ var(--T) cubic-bezier(.37,0,.63,1) calc(var(--T)/-2) infinite alternate}
+.orbit.b{--T:5.1s; --s:26px; --R:calc(min(76vw,330px)*.6); animation-direction:alternate-reverse,alternate}
+.orbit .cookie{position:absolute; width:var(--s); left:calc(var(--s)/-2); top:calc(var(--s)/-2);
+  animation:orbY var(--T) cubic-bezier(.37,0,.63,1) calc(var(--T)/-2) infinite alternate}
+@keyframes orbX{from{transform:translateX(calc(var(--R)*-1))}to{transform:translateX(var(--R))}}
+@keyframes orbY{from{transform:translateY(calc(var(--R)*-.7)) scale(.55) rotate(0deg)}to{transform:translateY(calc(var(--R)*.7)) scale(1.1) rotate(220deg)}}
+@keyframes orbZ{from{z-index:-2}to{z-index:4}}
+.tagline span{display:inline-block; white-space:pre}
+.first .tagline span{animation:word .7s var(--spring) both; animation-delay:calc(.55s + var(--w)*90ms)}
+@keyframes word{from{opacity:0; transform:translateY(16px) rotate(-9deg) scale(.8)}}
+
+/* menu: take a bite */
+.flavors .cookie{cursor:pointer; transition:transform .3s var(--spring), opacity .2s}
+.flavors .cookie::before{content:""; position:absolute; inset:-8px; z-index:1; pointer-events:none; border-radius:50%}
+.flavors .cookie[data-b="1"]::before{background:radial-gradient(circle at 80% 20%,var(--cream) 0 17%,transparent 18%)}
+.flavors .cookie[data-b="2"]::before{background:radial-gradient(circle at 80% 20%,var(--cream) 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,var(--cream) 0 19%,transparent 20%)}
+.flavors .cookie[data-b="3"]::before{background:radial-gradient(circle at 80% 20%,var(--cream) 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,var(--cream) 0 19%,transparent 20%),radial-gradient(circle at 26% 16%,var(--cream) 0 20%,transparent 21%)}
+.flavors .cookie[data-b="4"]{transform:scale(0) rotate(90deg); opacity:0}
+
+/* review: the receipt prints */
+.enter .receipt{animation:print 1s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes print{from{clip-path:inset(0 0 100% 0); transform:translateY(-16px)}to{clip-path:inset(0 0 0 0)}}
+.enter .receipt>*{animation:ink .45s both; animation-delay:calc(.35s + var(--k,0)*55ms)}
+@keyframes ink{from{opacity:0; transform:translateY(-8px)}}
+
+/* sending: the request bakes */
+.bake{position:fixed; inset:0; z-index:30; display:grid; place-items:center; align-content:center; gap:22px; text-align:center;
+  background:color-mix(in srgb,var(--gingham) 84%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); animation:vtin .3s both}
+.bake p{font-family:var(--display); font-size:1.8rem; color:var(--rose-deep); margin:0}
+.oven{position:relative; width:180px; aspect-ratio:1; display:grid; place-items:center}
+.oven::before{content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,rgba(255,176,64,.8),rgba(255,128,96,.3) 55%,transparent 71%); animation:heat .9s ease-in-out infinite alternate}
+.oven::after{content:""; position:absolute; inset:8px; border-radius:50%; border:4px dashed var(--rose); animation:spin 7s linear infinite}
+@keyframes heat{from{transform:scale(.86); opacity:.65}to{transform:scale(1.06); opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bakeCookie{width:96px; view-transition-name:seal; animation:bakeit 1.7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes bakeit{0%{transform:scale(.3); filter:brightness(1.4) saturate(.4)}55%{transform:scale(.82); filter:brightness(1.2) saturate(.7)}82%{transform:scale(1.1); filter:none}100%{transform:scale(1); filter:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important}
+  #fx{display:none}
+}
+</style>
+</head>
+<body>
+<noscript><p style="position:relative;z-index:3;margin:24px auto;max-width:30em;text-align:center">This site needs JavaScript to show the menu and take orders. To order, email katandcrumbbakingco@gmail.com.</p></noscript>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+
+  <!-- HOME -->
+  <main class="view enter first" id="home">
+    <div class="logo-wrap" style="--i:0">
+      <div class="logo-tilt" id="tilt"><img class="logo" src="logo.webp" alt="Kat & Crumb Baking Co. logo: a smiling baker with wavy golden hair and a pink apron, with cookies and a whisk"></div>
+      <div class="orbit"><div class="cookie"></div></div><div class="orbit b"><div class="cookie swirl" style="--d:#ecc995;--c:#ecc995"></div></div>
+      <i class="star" style="--a:-48deg;--n:0"></i><i class="star" style="--a:38deg;--n:1;--s:.7"></i><i class="star" style="--a:112deg;--n:2;--s:.8"></i>
+      <i class="star" style="--a:-118deg;--n:3;--s:.6"></i><i class="star" style="--a:176deg;--n:4;--s:.9"></i>
+    </div>
+    <p class="tagline" id="tagline" style="--i:2">Homemade Goodness, One Treat at a Time</p>
+    <div class="home-actions" style="--i:3">
+      <button class="btn btn-primary" data-go="order" id="goOrder">Request an order</button>
+      <button class="btn btn-ghost" data-go="menu" id="goMenu">See the menu</button>
+    </div>
+    <p class="home-foot" style="--i:4">Fresh baked with love by Katherine</p>
+  </main>
+
+  <!-- MENU -->
+  <main class="view" id="menu" hidden>
+    <header class="top"><button class="back" data-go="home" id="menuBack" aria-label="Back to home">‹</button><h2>Cookie Menu</h2><img src="logo.webp" alt=""></header>
+    <div id="menuBody" class="flat"></div>
+    <button class="btn btn-primary" data-go="order" id="menuOrder">Start an order</button>
+  </main>
+
+  <!-- ORDER -->
+  <main class="view" id="order" hidden>
+    <header class="top"><button class="back" id="orderBack" aria-label="Back">‹</button><h2 id="orderTitle">Pick your cookies</h2><img src="logo.webp" alt=""></header>
+    <div class="progress" id="progress" aria-hidden="true">
+      <i></i><div class="cookie roller"></div>
+      <span>Cookies</span><span>Details</span><span>Contact</span><span>Review</span>
+    </div>
+
+    <div class="step flat" id="step0"></div>
+
+    <section class="panel step" id="step1" hidden>
+      <h3>The details</h3>
+      <p class="lede">Tell Kat when and how you'd like your cookies.</p>
+      <p class="notice" id="leadNote"></p>
+      <div class="fields">
+        <div class="field" id="f-date"><label for="date">Date needed</label><input type="date" id="date"><small id="dateHint"></small><span class="err"></span></div>
+        <div class="field"><label for="method">Pickup or delivery</label>
+          <select id="method"><option>Pickup</option><option>Local delivery</option></select></div>
+        <div class="field" id="f-address" hidden><label for="address">Delivery address</label><input type="text" id="address" autocomplete="street-address" placeholder="Street, city, ZIP"><span class="err"></span></div>
+        <div class="field"><label for="occasion">Occasion <small>(optional)</small></label>
+          <select id="occasion"><option value="">Just because</option><option>Birthday</option><option>Party or event</option><option>Gift</option><option>Holiday</option><option>Wedding or shower</option></select></div>
+        <div class="field"><label for="notes">Special requests <small>(optional)</small></label>
+          <textarea id="notes" placeholder="Allergies, packaging, a message on the box, anything else Kat should know"></textarea></div>
+      </div>
+    </section>
+
+    <section class="panel step" id="step2" hidden>
+      <h3>Your contact info</h3>
+      <p class="lede">Kat will reach out to confirm your order and the final price.</p>
+      <div class="fields">
+        <div class="field" id="f-name"><label for="name">Name</label><input type="text" id="name" autocomplete="name"><span class="err"></span></div>
+        <div class="field" id="f-phone"><label for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"><span class="err"></span></div>
+        <div class="field" id="f-email"><label for="email">Email</label><input type="email" id="email" autocomplete="email" inputmode="email"><span class="err"></span></div>
+        <input type="text" id="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <div class="field"><label for="reach">Best way to reach you</label>
+          <select id="reach"><option>Text</option><option>Call</option><option>Email</option></select></div>
+      </div>
+    </section>
+
+    <section class="panel step" id="step3" hidden>
+      <h3>Look it over</h3>
+      <p class="lede">This sends a request. No payment is taken here.</p>
+      <div class="receipt" id="receipt"></div>
+      <p class="fine">Prices are an estimate. Kat confirms the total and timing when she replies.</p>
+    </section>
+  </main>
+
+  <!-- SENT -->
+  <main class="view" id="sent" hidden>
+    <div class="seal" style="--i:0"><div class="cookie"></div></div>
+    <h1 id="sentTitle" style="--i:1">Request sent!</h1>
+    <p id="sentMsg" style="--i:2;margin:0;max-width:30ch"></p>
+    <p class="demo" id="demoNote" style="--i:3" hidden></p>
+    <details style="--i:4"><summary>See the order email</summary><pre id="summaryText"></pre></details>
+    <div class="stack" style="--i:5">
+      <button class="btn btn-ghost" id="copyBtn">Copy order summary</button>
+      <button class="btn btn-primary" id="doneBtn">Back to home</button>
+    </div>
+  </main>
+</div>
+
+<div class="bake" id="bake" hidden role="status"><div class="oven"><div class="cookie" id="bakeCookie"></div></div><p>Baking your request…</p></div>
+
+<div class="bar" id="bar"><div class="bar-in" id="barIn">
+  <div class="sum" aria-live="polite"><b><span id="barTotal">$0.00</span><s id="barWas"></s></b><span id="barCount">No cookies yet</span></div>
+  <button class="btn btn-primary" id="next">Continue</button>
+</div></div>
+
+<script>
+/* ============ EDIT ME ============ */
+const CONFIG = {
+  orderEmail: 'katandcrumbbakingco@gmail.com',                           // where order requests go
+  endpoint: 'https://api.web3forms.com/submit',                          // Web3Forms emails each request to the address above
+  accessKey: '920cf27a-cd61-4e74-a32e-286b6ebc83ca',                     // public form key from the Web3Forms dashboard
+  backupEndpoint: 'https://formsubmit.co/ajax/katandcrumbbakingco@gmail.com', // second service, sent at the same time in case the first fails ('' turns it off)
+  leadDays: 7
+};
+const TIERS = [{label:'Single',n:1},{label:'Half dozen',n:6},{label:'Dozen',n:12},{label:'Two dozen',n:24}];
+const MENU = [
+  {id:'regular', name:'Regular Cookies', prices:[3,2.75,2.5,2.25], items:[
+    {id:'bb-choc-chip', name:'Brown Butter Chocolate Chip', note:'Nutty brown butter dough loaded with chocolate chips', d:'#d59a52', c:'#4a2318'},
+    {id:'bb-sourdough', name:'Brown Butter Sourdough Chocolate Chip', note:'Brown butter and sourdough, with chocolate chips', d:'#e2b577', c:'#5a2c1c'},
+    {id:'oatmeal-raisin', name:'Oatmeal Raisin', note:'Chewy oats and plump raisins', d:'#cf9a5c', c:'#5b2a3a'},
+    {id:'oatmeal-chip', name:'Oatmeal Chip', note:'Chewy oats with chocolate chips', d:'#c18a50', c:'#3a1a10'}]},
+  {id:'specialty', name:'Specialty Cookies', prices:[4.5,4,3.75,3.5], items:[
+    {id:'biscoff', name:'Biscoff Cookies', note:'Cookie butter dough with a Biscoff drizzle', d:'#c98445', c:'#a8652d', look:'drizzle'},
+    {id:'cinnamon-roll', name:'Cinnamon Roll Cookies', note:'Cinnamon sugar swirl with a sweet glaze', d:'#ecc995', c:'#ecc995', look:'swirl'}]}
+];
+// Preview copies (inside Claude, or opened straight from a folder) never send email.
+const PREVIEW = location.protocol === 'file:' || /claude|anthropic/i.test(location.hostname);
+/* ================================= */
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const money = n => '$' + n.toFixed(2);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cookieEl = (it, cls='') => `<div class="cookie ${it.look||''} ${cls}" style="--d:${it.d};--c:${it.c}"></div>`;
+const ALL = MENU.flatMap(c => c.items.map(it => ({...it, cat:c})));
+let cart = {}, step = 0, view = 'home';
+try { const saved = JSON.parse(localStorage.getItem('kc-cart') || '{}') || {}; for (const it of ALL) if (saved[it.id] > 0) cart[it.id] = saved[it.id]; } catch(e) {}
+
+/* ---------- pricing: tier is set by how many cookies you pick in each category ---------- */
+function tierIndex(n){ return n>=24?3 : n>=12?2 : n>=6?1 : 0; }
+function totals(){
+  let count = 0, total = 0, list = 0; const cats = [];
+  for (const c of MENU){
+    const n = c.items.reduce((s,it) => s + (cart[it.id]||0), 0);
+    const t = tierIndex(n), each = c.prices[t];
+    cats.push({c, n, t, each, sub:n*each}); count += n; total += n*each; list += n*c.prices[0];
+  }
+  return {count, total, cats, list, save:list-total};
+}
+
+/* ---------- build menu + picker ---------- */
+$('#menuBody').innerHTML = MENU.map(c => `
+  <section class="panel"><h3>${c.name}</h3>
+    <ul class="flavors">${c.items.map(it => `<li>${cookieEl(it)}<div><b>${it.name}</b><span>${it.note}</span></div></li>`).join('')}</ul>
+    <table class="prices"><thead><tr><th>Order</th><th>Per cookie</th><th>Total</th></tr></thead><tbody>
+      ${TIERS.map((t,i) => `<tr><td>${t.label}</td><td>${money(c.prices[i])}</td><td>${money(c.prices[i]*t.n)}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="fine">Mix any flavors in this group. The per-cookie price drops as you add more.</p>
+  </section>`).join('');
+
+$('#step0').innerHTML = MENU.map(c => `
+  <section class="panel"><h3>${c.name}</h3>
+    <div class="tiers" id="tiers-${c.id}">${TIERS.map((t,i) => `<div class="tier"><small>${t.n}+</small><b>${money(c.prices[i])}</b></div>`).join('')}</div>
+    <div class="meter"><i id="meter-${c.id}"></i></div>
+    <p class="nudge" id="nudge-${c.id}" aria-live="polite"></p>
+    <div class="rows">${c.items.map(it => `
+      <div class="row" id="row-${it.id}">${cookieEl(it)}
+        <div class="info"><b>${it.name}</b>
+          <div class="chips"><button class="chip" data-add="6" data-id="${it.id}" aria-label="Add 6 ${it.name}">+6</button><button class="chip" data-add="12" data-id="${it.id}" aria-label="Add 12 ${it.name}">+12</button></div></div>
+        <div class="stepper"><button data-add="-1" data-id="${it.id}" aria-label="Remove one ${it.name}">−</button><span class="qty" id="qty-${it.id}">0</span><button data-add="1" data-id="${it.id}" aria-label="Add one ${it.name}">+</button></div>
+      </div>`).join('')}</div>
+  </section>`).join('');
+
+/* ---------- cart ---------- */
+let shown = 0, tweenId; const lastTier = {};
+function tweenTotal(to){
+  cancelAnimationFrame(tweenId);
+  if (reduce) { shown = to; $('#barTotal').textContent = money(to); return; }
+  const from = shown, t0 = performance.now();
+  (function f(now){ const k = Math.min(1,(now-t0)/450), e = 1-Math.pow(1-k,3);
+    shown = from + (to-from)*e; $('#barTotal').textContent = money(shown);
+    if (k<1) tweenId = requestAnimationFrame(f); })(t0);
+}
+function renderCart(bump){
+  const T = totals();
+  for (const it of ALL){
+    const q = cart[it.id]||0, el = $('#qty-'+it.id);
+    if (el.textContent !== String(q)){ el.textContent = q; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+    $('#row-'+it.id).classList.toggle('has', q>0);
+    $(`#row-${it.id} [data-add="-1"]`).disabled = q===0;
+  }
+  const TH = [1,6,12,24];
+  for (const x of T.cats){
+    const id = x.c.id, p = x.c.prices, pills = $$('#tiers-'+id+' .tier');
+    pills.forEach((el,i) => { el.classList.toggle('on', x.n>0 && i===x.t); el.classList.toggle('past', x.n>0 && i<x.t); });
+    const next = TH[x.t+1], base = x.n ? TH[x.t] : 0;
+    $('#meter-'+id).style.setProperty('--m', !x.n ? 0 : next ? (x.n-base)/(next-base) : 1);
+    let msg;
+    if (!x.n) msg = `Mix any flavors. 6 or more saves ${money(p[0]-p[1])} a cookie.`;
+    else if (next) { const k = next-x.n; msg = `Add <b>${k} more</b> to save <b>${money(next*(p[0]-p[x.t+1]))}</b> (${money(p[x.t+1])} each).`; }
+    else msg = `Best price unlocked. You're saving <b>${money(x.n*(p[0]-x.each))}</b>.`;
+    const nd = $('#nudge-'+id);
+    if (nd.innerHTML !== msg){ nd.innerHTML = msg; if (bump){ nd.classList.remove('swap'); void nd.offsetWidth; nd.classList.add('swap'); } }
+    if (bump && x.n && x.t > (lastTier[id]||0)){
+      const el = pills[x.t], r = el.getBoundingClientRect();
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      burst(r.left+r.width/2, r.top+r.height/2, 26); navigator.vibrate && navigator.vibrate([10,40,18]);
+    }
+    lastTier[id] = x.n ? x.t : 0;
+  }
+  $('#barWas').textContent = T.save>0 ? money(T.list) : '';
+  $('#barCount').innerHTML = T.count ? `${T.count} cookie${T.count>1?'s':''}` + (T.save>0 ? ` · <em>saving ${money(T.save)}</em>` : ' · estimate') : 'No cookies yet';
+  tweenTotal(T.total);
+  if (bump){ const b = $('#barIn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  try { localStorage.setItem('kc-cart', JSON.stringify(cart)); } catch(e) {}
+}
+function fly(fromEl, it){
+  if (reduce || !fromEl.animate) return;
+  const a = fromEl.getBoundingClientRect(), b = $('#barTotal').getBoundingClientRect();
+  const el = document.createElement('div'); el.className = 'cookie flyer' + (it.look?' '+it.look:'');
+  el.style.cssText = `--d:${it.d};--c:${it.c};left:${a.left+a.width/2-15}px;top:${a.top+a.height/2-15}px`;
+  document.body.appendChild(el);
+  const dx = b.left + 20 - a.left - a.width/2, dy = b.top - a.top;
+  el.animate([{transform:'translate(0,0) scale(1.2) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.2-70}px) scale(1.1) rotate(200deg)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.3) rotate(420deg)`,opacity:.6}],
+    {duration:620, easing:'cubic-bezier(.4,0,.6,1)'}).onfinish = () => el.remove();
+}
+$('#step0').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'); if (!b) return;
+  const id = b.dataset.id, add = +b.dataset.add, it = ALL.find(x => x.id===id);
+  cart[id] = Math.max(0, Math.min(240, (cart[id]||0) + add));
+  if (!cart[id]) delete cart[id];
+  if (add>0){ fly($('#row-'+id+' .cookie'), it); if (!reduce) $('#row-'+id+' .cookie').animate([{transform:'scale(1)'},{transform:'scale(1.28) rotate(-14deg)'},{transform:'scale(.94) rotate(6deg)'},{transform:'scale(1)'}],{duration:420, easing:'ease-out'}); }
+  navigator.vibrate && navigator.vibrate(8);
+  renderCart(true);
+});
+
+/* ---------- navigation ---------- */
+const TITLES = ['Pick your cookies','The details','Your info','Review'];
+const BTN = ['Continue','Continue','Review order','Send request'];
+function animateIn(el, dir=0){
+  el.style.setProperty('--dx', dir*40+'px');
+  $$(':scope > :not(.flat), :scope > .flat > *', el).forEach((c,i) => c.style.setProperty('--i', Math.min(i,7)));
+  el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+}
+const STEP_HASH = ['order','details','contact','review'];
+let maxStep = 0;
+const VT = !reduce && !!document.startViewTransition;
+if (VT) document.documentElement.classList.add('vt');
+function setHash(h){ if ((location.hash.slice(1) || 'home') !== h) { try { location.hash = h; } catch(e) {} } }
+function show(v, dir=0){
+  const from = view; view = v;
+  const swap = () => {
+    $('#bake').hidden = true;
+    if (from === 'home' && v !== 'home') $('#home').classList.remove('first');
+    $$('.view').forEach(el => el.hidden = el.id !== v);
+    animateIn($('#'+v), dir);
+    $('#bar').classList.toggle('show', v==='order');
+    window.scrollTo(0,0);
+  };
+  if (VT && from !== v) document.startViewTransition(swap); else swap();
+  if (v === 'home' || v === 'menu') setHash(v); else if (v === 'order') setHash(STEP_HASH[step]);
+}
+function route(){
+  const h = location.hash.slice(1) || 'home', si = STEP_HASH.indexOf(h);
+  if (si >= 0){
+    const t = Math.min(si, maxStep);
+    if (view === 'order'){ if (t !== step) setStep(t, t < step ? -1 : 1); else setHash(STEP_HASH[t]); }
+    else { setStep(t, 0); show('order', 1); }
+  } else if ((h === 'menu' || h === 'home') && view !== h) show(h, h === 'home' ? -1 : 1);
+}
+function setStep(n, dir){
+  step = n; maxStep = Math.max(maxStep, n);
+  $('#step0').hidden = n!==0;
+  [1,2,3].forEach(i => $('#step'+i).hidden = i!==n);
+  $('#orderTitle').textContent = TITLES[n]; $('#next').firstChild.textContent = BTN[n];
+  $('#progress').style.setProperty('--p', n/3);
+  $$('#progress span').forEach((s,i) => s.classList.toggle('on', i<=n));
+  if (n===3) renderReceipt();
+  animateIn($('#order'), dir); window.scrollTo(0,0);
+  if (view === 'order') setHash(STEP_HASH[n]);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (!g) return;
+  if (g.dataset.go==='order') setStep(0,0);
+  show(g.dataset.go, g.dataset.go==='home' ? -1 : 1);
+});
+$('#orderBack').onclick = () => step===0 ? show('home',-1) : setStep(step-1,-1);
+addEventListener('hashchange', route);
+
+/* ---------- validation ---------- */
+function bad(id, msg){ const f = $('#f-'+id); f.classList.remove('bad'); void f.offsetWidth; f.classList.toggle('bad', !!msg); $('.err', f).textContent = msg||''; return !msg; }
+function validate(n){
+  if (n===0){
+    if (totals().count) return true;
+    const b = $('#barIn'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+    $('#barCount').textContent = 'Add at least one cookie'; return false;
+  }
+  if (n===1){
+    let ok = bad('date', !$('#date').value ? 'Pick the date you need your cookies.' : $('#date').value < $('#date').min ? `Orders need ${CONFIG.leadDays} days' notice. Pick ${niceDate($('#date').min)} or later.` : '');
+    if ($('#method').value !== 'Pickup') ok = bad('address', $('#address').value.trim() ? '' : 'Add the delivery address.') && ok;
+    return ok;
+  }
+  if (n===2){
+    const ph = $('#phone').value.replace(/\D/g,''), em = $('#email').value.trim();
+    let ok = bad('name', $('#name').value.trim() ? '' : 'Add your name.');
+    ok = bad('phone', ph.length>=10 ? '' : 'Enter a phone number with area code.') && ok;
+    ok = bad('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? '' : 'Enter an email like name@example.com.') && ok;
+    return ok;
+  }
+  return true;
+}
+$$('.field :is(input,select,textarea)').forEach(el => el.addEventListener('input', () => { const f = el.closest('.field'); f.classList.remove('bad'); const e = $('.err',f); if (e) e.textContent=''; }));
+$('#method').onchange = () => { $('#f-address').hidden = $('#method').value==='Pickup'; };
+(function(){ const d = new Date(); d.setDate(d.getDate()+CONFIG.leadDays); const iso = new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); $('#date').min = iso; $('#date').value = iso;
+  $('#leadNote').innerHTML = `Every order is baked fresh, so Kat needs <b>${CONFIG.leadDays} days' notice</b>. The earliest date you can pick is <b>${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</b>.`;
+  $('#dateHint').textContent = 'Set to the earliest date. Change it if you need them later.'; })();
+
+/* ---------- review + send ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const niceDate = v => v ? new Date(v+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) : '';
+function renderReceipt(){
+  const T = totals(), v = id => esc($('#'+id).value.trim());
+  let h = `<h4>Cookies <button class="edit" data-step="0" id="edit0">Edit</button></h4>`;
+  for (const x of T.cats) for (const it of x.c.items) if (cart[it.id])
+    h += `<div class="line"><span>${cart[it.id]} × ${it.name}</span><span>${money(cart[it.id]*x.each)}</span></div>`;
+  if (T.save>0) h += `<div class="line" style="margin-top:8px"><span>At single price</span><span>${money(T.list)}</span></div><div class="line" style="color:var(--rose-deep);font-weight:700"><span>Bundle savings</span><span>−${money(T.save)}</span></div>`;
+  h += `<div class="line total"><span>Estimated total</span><span>${money(T.total)}</span></div>`;
+  h += `<h4>Details <button class="edit" data-step="1" id="edit1">Edit</button></h4>
+    <div class="line"><span>${v('method')}</span><span>${esc(niceDate($('#date').value))}</span></div>`;
+  if ($('#method').value!=='Pickup') h += `<div class="line"><span>${v('address')}</span></div>`;
+  if (v('occasion')) h += `<div class="line"><span>Occasion: ${v('occasion')}</span></div>`;
+  if (v('notes')) h += `<div class="line"><span>“${v('notes')}”</span></div>`;
+  h += `<h4>Contact <button class="edit" data-step="2" id="edit2">Edit</button></h4>
+    <div class="line"><span>${v('name')}</span><span>${v('phone')}</span></div><div class="line"><span>${v('email')}</span><span>${v('reach')}</span></div>`;
+  $('#receipt').innerHTML = h;
+  [...$('#receipt').children].forEach((el,i) => el.style.setProperty('--k', i));
+}
+$('#receipt').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) setStep(+b.dataset.step, -1); });
+
+function summaryText(ref){
+  const T = totals(), v = id => $('#'+id).value.trim(), L = [];
+  L.push('NEW ORDER REQUEST' + (ref ? ' ' + ref : ''), '', 'COOKIES');
+  for (const x of T.cats) for (const it of x.c.items) if (cart[it.id]) L.push(`  ${cart[it.id]} x ${it.name} @ ${money(x.each)} = ${money(cart[it.id]*x.each)}`);
+  L.push(`  ${T.count} cookies, estimated total ${money(T.total)}${T.save>0 ? ' (bundle savings '+money(T.save)+')' : ''}`, '', 'DETAILS', `  Needed: ${niceDate(v('date'))}`, `  ${v('method')}${v('method')!=='Pickup' ? ': '+v('address') : ''}`);
+  if (v('occasion')) L.push('  Occasion: '+v('occasion'));
+  L.push('  Special requests: '+(v('notes')||'None'), '', 'CONTACT', `  ${v('name')}`, `  ${v('phone')}`, `  ${v('email')}`, `  Prefers: ${v('reach')}`);
+  return L.join('\n');
+}
+let sending = false;
+async function send(){
+  if (sending) return; sending = true;
+  const d = new Date(), ref = `KC-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;
+  const btn = $('#next'), text = summaryText(ref), T = totals(), v = id => $('#'+id).value.trim(), first = v('name').split(' ')[0];
+  btn.disabled = true; btn.firstChild.textContent = 'Sending…';
+  const t0 = performance.now(); $('#bake').hidden = false;
+  let state = 'preview';
+  if ($('#hp').value) state = 'sent';                       // spam bots fill the hidden field; drop quietly
+  else if (CONFIG.endpoint && !PREVIEW){
+    const items = [];
+    for (const x of T.cats) for (const it of x.c.items) if (cart[it.id]) items.push(`${cart[it.id]} x ${it.name} (${money(x.each)} each)`);
+    const subject = `Cookie order ${ref}: ${v('name')}, ${T.count} cookie${T.count>1?'s':''} for ${niceDate(v('date'))}`;
+    const body = {
+      'Request number': ref,
+      'Name': v('name'), 'Phone': v('phone'), 'email': v('email'), 'Best way to reach': v('reach'),
+      'Cookies': items.join('; '), 'Total cookies': String(T.count), 'Estimated total': money(T.total),
+      'Date needed': niceDate(v('date')), 'Pickup or delivery': v('method')
+    };
+    if (v('method') !== 'Pickup') body['Delivery address'] = v('address');
+    if (v('occasion')) body['Occasion'] = v('occasion');
+    body['Special requests'] = v('notes') || 'None';
+    // Both services get the request at once. The customer sees success as soon as either accepts it.
+    const post = (url, data, ms) => { const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+      return fetch(url, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(data), signal: ctl.signal, keepalive: true})
+        .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || String(j.success) !== 'true') throw 0; return true; })
+        .finally(() => clearTimeout(timer)); };
+    const tries = [post(CONFIG.endpoint, {access_key: CONFIG.accessKey, subject, from_name: 'Kat & Crumb order form', ...body}, 20000)];
+    if (CONFIG.backupEndpoint) tries.push(post(CONFIG.backupEndpoint, {_subject: subject, _template: 'table', _captcha: 'false', ...body}, 45000));
+    tries.forEach(p => p.catch(() => {}));
+    try { await Promise.any(tries); state = 'sent'; } catch(e) { state = 'failed'; }
+  } else await new Promise(r => setTimeout(r, 700));
+  const rest = (reduce ? 300 : 1900) - (performance.now() - t0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
+  sending = false; btn.disabled = false; btn.firstChild.textContent = BTN[3];
+  $('#summaryText').textContent = text;
+  $('#sentTitle').textContent = state==='sent' ? `Thank you, ${first}!` : state==='failed' ? "That didn't send" : 'Looks delicious!';
+  $('#sentMsg').textContent = state==='sent' ? `Your request is on its way to Kat. She will reach out soon to confirm. Your request number is ${ref}.`
+    : state==='failed' ? 'Your order is saved below. Copy it and send it to Kat by email so she still gets it.' : 'This is what your customers see after they send a request.';
+  const note = $('#demoNote'); note.hidden = state==='sent';
+  if (state==='preview') note.textContent = `Preview mode: nothing was emailed. On the live site this request goes to ${CONFIG.orderEmail}.`;
+  if (state==='failed') note.innerHTML = `Email your order to <a href="mailto:${CONFIG.orderEmail}?subject=${encodeURIComponent('Cookie order request')}&body=${encodeURIComponent(text)}">${CONFIG.orderEmail}</a>`;
+  $('#sent details').open = state==='failed';
+  $('#sent .seal').hidden = state==='failed';
+  if (state==='sent'){ cart = {}; renderCart(); maxStep = 0; }
+  show('sent', 1);
+  if (state!=='failed') setTimeout(() => burst(innerWidth/2, innerHeight*.3, 90), 420);
+}
+$('#next').onclick = () => { if (!validate(step)) return; step<3 ? setStep(step+1, 1) : send(); };
+$('#doneBtn').onclick = () => show('home', -1);
+$('#copyBtn').onclick = async () => {
+  const b = $('#copyBtn');
+  try { await navigator.clipboard.writeText($('#summaryText').textContent); b.textContent = 'Copied'; }
+  catch(e) { $('details').open = true; getSelection().selectAllChildren($('#summaryText')); b.textContent = 'Selected. Press copy.'; }
+  setTimeout(() => b.textContent = 'Copy order summary', 2200);
+};
+
+/* ---------- micro-interactions ---------- */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn'); if (!b || reduce) return;
+  const r = b.getBoundingClientRect(), s = document.createElement('span'), d = Math.max(r.width, r.height)*2;
+  s.className = 'ripple'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(s); setTimeout(() => s.remove(), 650);
+});
+if (!reduce) addEventListener('pointermove', e => {
+  if (view!=='home') return;
+  const x = e.clientX/innerWidth-.5, y = e.clientY/innerHeight-.5;
+  $('#tilt').style.transform = `rotateY(${x*16}deg) rotateX(${-y*16}deg)`;
+});
+
+/* ---------- ambient hearts, sparkles and confetti ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d'); let W, H, parts = [], conf = [];
+const COLORS = ['#e0557b','#f6b3c6','#eaa935','#fff7ee','#dba05a'];
+function size(){ const d = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0); }
+function spawn(any){ return {x:Math.random()*W, y: any ? Math.random()*H : H+20, r:5+Math.random()*9, v:.18+Math.random()*.4, sw:Math.random()*6.28, k:Math.random()<.55?'h':'s', a:.25+Math.random()*.4, col:Math.random()<.5?'#e0557b':'#eaa935'}; }
+function heart(x,y,r){ cx.beginPath(); cx.moveTo(x,y+r*.9); cx.bezierCurveTo(x-r*1.6,y-r*.3,x-r*.7,y-r*1.4,x,y-r*.45); cx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.3,x,y+r*.9); cx.fill(); }
+function star(x,y,r){ cx.beginPath(); for(let i=0;i<8;i++){ const q = i%2? r*.32 : r, t = i*Math.PI/4; cx.lineTo(x+Math.sin(t)*q, y-Math.cos(t)*q); } cx.fill(); }
+function burst(x,y,n,o={}){ if (reduce) return; const cols = o.cols||COLORS, kinds = o.kinds||'hsb', p = o.power||1, z = o.size||1;
+  for (let i=0;i<n;i++){ const t = Math.random()*6.28, v = (3+Math.random()*9)*p;
+  conf.push({x,y,vx:Math.cos(t)*v,vy:Math.sin(t)*v-5*p,r:(4+Math.random()*6)*z,rot:Math.random()*6,vr:(Math.random()-.5)*.4,k:kinds[i%kinds.length],col:cols[i%cols.length],life:o.life||1}); } }
+function frame(t){
+  cx.clearRect(0,0,W,H);
+  for (const p of parts){ p.y -= p.v; p.x += Math.sin(t/1400+p.sw)*.3; if (p.y < -20) Object.assign(p, spawn());
+    cx.globalAlpha = p.a*(.6+.4*Math.sin(t/700+p.sw)); cx.fillStyle = p.col; p.k==='h' ? heart(p.x,p.y,p.r) : star(p.x,p.y,p.r); }
+  conf = conf.filter(c => c.life>0 && c.y<H+40);
+  for (const c of conf){ c.vy += .28; c.vx *= .985; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life -= .006;
+    cx.globalAlpha = Math.min(1,c.life*2); cx.fillStyle = c.col; cx.save(); cx.translate(c.x,c.y); cx.rotate(c.rot);
+    c.k==='h' ? heart(0,0,c.r) : c.k==='s' ? star(0,0,c.r) : c.k==='c' ? (cx.beginPath(), cx.arc(0,0,c.r*.6,0,6.29), cx.fill()) : cx.fillRect(-c.r,-c.r/3,c.r*2,c.r/1.5); cx.restore(); }
+  cx.globalAlpha = 1;
+  if (!document.hidden) requestAnimationFrame(frame);
+}
+if (!reduce){ size(); addEventListener('resize', size); parts = Array.from({length:26}, () => spawn(true)); requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(frame); }); }
+
+/* ---------- extra delight ---------- */
+// tagline arrives word by word
+(function(){ const t = $('#tagline'), words = t.textContent.trim().split(' '); t.textContent = '';
+  words.forEach((w,i) => { const sp = document.createElement('span'); sp.textContent = w + (i < words.length-1 ? ' ' : ''); sp.style.setProperty('--w', i); t.appendChild(sp); }); })();
+// tap the logo: it squishes and throws hearts
+$('#tilt').addEventListener('click', () => {
+  const r = $('#tilt').getBoundingClientRect();
+  if (!reduce) $('.logo').animate([{scale:'1'},{scale:'.9 1.08'},{scale:'1.08 .94'},{scale:'1'}],{duration:520, easing:'ease-out'});
+  burst(r.left+r.width/2, r.top+r.height/2, 34, {kinds:'hhs', power:1.2}); navigator.vibrate && navigator.vibrate(12);
+});
+// menu: tap a cookie to take a bite; the fourth tap finishes it and a fresh one pops back
+$('#menuBody').addEventListener('click', e => {
+  const c = e.target.closest('.flavors .cookie'); if (!c || c.dataset.b === '4') return;
+  const b = (+c.dataset.b || 0) + 1, r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+  c.dataset.b = b; navigator.vibrate && navigator.vibrate(10);
+  burst(r.left+r.width/2, r.top+r.height/2, b === 4 ? 22 : 9, {cols:[cs.getPropertyValue('--d').trim(), cs.getPropertyValue('--c').trim(), '#f3d9ad'], kinds:'c', size:.55, power:.55, life:.7});
+  if (b === 4) setTimeout(() => { delete c.dataset.b; }, 900);
+});
+// a little sparkle wherever you tap empty space
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('button,input,select,textarea,a,summary,pre,.cookie,#tilt,.bake')) return;
+  burst(e.clientX, e.clientY, 7, {cols:['#eaa935','#f6b3c6','#e0557b'], kinds:'sh', size:.6, power:.45, life:.6});
+});
+// phone number formats itself as it's typed
+$('#phone').addEventListener('input', e => {
+  const el = e.target; if (el.selectionStart !== el.value.length) return;
+  const d = el.value.replace(/\D/g,''); if (d.length > 10) return;
+  el.value = d.length > 6 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0,3)}) ${d.slice(3)}` : d;
+});
+
+/* ---------- boot ---------- */
+renderCart();
+route();
+</script>
+</body>
+</html>
